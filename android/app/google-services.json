@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "313564496983",
+    "firebase_url": "https://trackermobile-191713.firebaseio.com",
+    "project_id": "trackermobile-191713",
+    "storage_bucket": "trackermobile-191713.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:313564496983:android:43d153e8563032260c0f12",
+        "android_client_info": {
+          "package_name": "com.juanbalbez.guiabu"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDooRV_6D01b44aU1BRrZBnZwxSN515_-c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:313564496983:android:5174438498c63254",
+        "android_client_info": {
+          "package_name": "com.st.trackermobileapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDooRV_6D01b44aU1BRrZBnZwxSN515_-c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:313564496983:android:c0edeb82fbf614390c0f12",
+        "android_client_info": {
+          "package_name": "com.tecnosim.mirutaapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDooRV_6D01b44aU1BRrZBnZwxSN515_-c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
