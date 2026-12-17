@@ -285,8 +285,20 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
   void _onMapLongPress(TapPosition tapPosition, LatLng point) {
     final mode = ref.read(mapModeProvider);
 
+    if (mode == MapMode.settingNearby) {
+      final nearbyPoint = LatLngPoint(point.latitude, point.longitude);
+      ref.read(nearbyPointProvider.notifier).state = nearbyPoint;
+      ref.read(mapModeProvider.notifier).state = MapMode.browse;
+      setState(() => _showNearbyResults = true);
+    }
+  }
+
+  void _confirmMapCenter() {
+    final mode = ref.read(mapModeProvider);
+    final center = _mapController.camera.center;
+    final picked = LatLngPoint(center.latitude, center.longitude);
+
     if (mode == MapMode.settingOrigin) {
-      final picked = LatLngPoint(point.latitude, point.longitude);
       final dest = ref.read(journeyDestinationProvider);
       if (dest != null && picked.distanceTo(dest) < _minPlanningDistanceMeters) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -303,7 +315,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
       ref.read(mapModeProvider.notifier).state = MapMode.browse;
       setState(() => _showPlanningSheet = true);
     } else if (mode == MapMode.settingDestination) {
-      final picked = LatLngPoint(point.latitude, point.longitude);
       final origin = ref.read(journeyOriginProvider);
       if (origin != null && picked.distanceTo(origin) < _minPlanningDistanceMeters) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -319,11 +330,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
       ref.read(destinationLabelProvider.notifier).state = 'Punto en mapa';
       ref.read(mapModeProvider.notifier).state = MapMode.browse;
       setState(() => _showPlanningSheet = true);
-    } else if (mode == MapMode.settingNearby) {
-      final nearbyPoint = LatLngPoint(point.latitude, point.longitude);
-      ref.read(nearbyPointProvider.notifier).state = nearbyPoint;
-      ref.read(mapModeProvider.notifier).state = MapMode.browse;
-      setState(() => _showNearbyResults = true);
     }
   }
 
@@ -393,6 +399,46 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
                     : _clearPlanning,
               ),
             ),
+
+          // ─── Crosshair + confirm for origin/destination ──
+          if (mapMode == MapMode.settingOrigin || mapMode == MapMode.settingDestination) ...[
+            // Center crosshair pin
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 36),
+                child: Icon(
+                  mapMode == MapMode.settingOrigin
+                      ? Icons.trip_origin_rounded
+                      : Icons.location_on_rounded,
+                  color: mapMode == MapMode.settingOrigin
+                      ? Colors.green
+                      : Colors.red,
+                  size: 40,
+                ),
+              ),
+            ),
+            // Confirm button
+            Positioned(
+              bottom: MediaQuery.of(context).padding.bottom + 24,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: FloatingActionButton.extended(
+                  heroTag: 'confirmMapCenter',
+                  onPressed: _confirmMapCenter,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.background,
+                  icon: const Icon(Icons.check_rounded, size: 20),
+                  label: Text(
+                    mapMode == MapMode.settingOrigin
+                        ? 'Confirmar origen'
+                        : 'Confirmar destino',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ),
+          ],
 
           if (mapMode == MapMode.viewingResults &&
               selectedJourney != null &&
@@ -780,7 +826,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
       options: MapOptions(
         initialCenter: LatLng(city.centerLat, city.centerLng),
         initialZoom: city.defaultZoom,
-        onLongPress: isPlanning ? _onMapLongPress : null,
+        onLongPress: mapMode == MapMode.settingNearby ? _onMapLongPress : null,
       ),
       children: [
         TileLayer(
@@ -1122,9 +1168,9 @@ class _PlanningBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = switch (mode) {
-      MapMode.settingOrigin => 'Manten presionado el mapa para elegir origen',
+      MapMode.settingOrigin => 'Mueve el mapa para elegir origen',
       MapMode.settingDestination =>
-        'Manten presionado el mapa para elegir destino',
+        'Mueve el mapa para elegir destino',
       MapMode.settingNearby =>
         'Manten presionado el mapa para elegir ubicacion',
       _ => '',

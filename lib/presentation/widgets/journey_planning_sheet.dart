@@ -394,6 +394,7 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
                 filled: origin != null,
                 onTap: () => _enterSearch(true),
                 onClear: origin != null ? () => _clearField(true) : null,
+                onMapPick: () => widget.onPickOnMap(isOrigin: true),
               ),
             ],
           ),
@@ -517,12 +518,6 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
                           color: AppColors.textMuted, size: 20),
                       onPressed: _useMyLocation,
                     ),
-                  IconButton(
-                    tooltip: 'Elegir en el mapa',
-                    icon: const Icon(Icons.map_rounded,
-                        color: AppColors.textMuted, size: 20),
-                    onPressed: _pickOnMap,
-                  ),
                   if (_searchController.text.isNotEmpty)
                     IconButton(
                       icon: const Icon(Icons.clear_rounded,
@@ -544,6 +539,15 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
               contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16, vertical: 12),
             ),
+          ),
+        ),
+
+        // Map pick button
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: _MapPickButton(onTap: _pickOnMap),
           ),
         ),
 
@@ -622,7 +626,7 @@ class _FieldTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
             children: [
               Icon(icon, color: iconColor, size: 20),
@@ -638,23 +642,57 @@ class _FieldTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (onMapPick != null)
-                GestureDetector(
-                  onTap: onMapPick,
-                  child: const Padding(
-                    padding: EdgeInsets.only(right: 8),
-                    child: Icon(Icons.map_rounded,
+              if (onMapPick != null && !filled)
+                _MapPickButton(onTap: onMapPick!),
+              if (onClear != null)
+                Padding(
+                  padding: EdgeInsets.only(left: onMapPick != null && !filled ? 6 : 0),
+                  child: GestureDetector(
+                    onTap: onClear,
+                    child: const Icon(Icons.close_rounded,
                         color: AppColors.textMuted, size: 18),
                   ),
                 ),
-              if (onClear != null)
-                GestureDetector(
-                  onTap: onClear,
-                  child: const Icon(Icons.close_rounded,
-                      color: AppColors.textMuted, size: 18),
-                ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MapPickButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _MapPickButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: AppColors.textMuted.withValues(alpha: 0.4),
+          ),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.map_rounded, color: AppColors.textSecondary, size: 15),
+            SizedBox(width: 5),
+            Text(
+              'Elegir en mapa',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
     );
