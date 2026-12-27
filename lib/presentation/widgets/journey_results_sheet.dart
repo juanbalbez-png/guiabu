@@ -58,15 +58,17 @@ class JourneyResultsSheet extends ConsumerWidget {
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerRight,
-                        child: SizedBox(
-                          width: 32,
-                          height: 32,
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: const Icon(Icons.close_rounded,
-                                color: AppColors.textSecondary, size: 20),
-                            onPressed: onClear,
-                            tooltip: 'Cerrar',
+                        child: Material(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(20),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: onClear,
+                            child: const Padding(
+                              padding: EdgeInsets.all(6),
+                              child: Icon(Icons.close_rounded,
+                                  color: AppColors.textPrimary, size: 22),
+                            ),
                           ),
                         ),
                       ),
@@ -133,23 +135,29 @@ class JourneyResultsSheet extends ConsumerWidget {
                   data: (result) {
                     final results = result.journeys;
                     if (results.isEmpty) {
-                      return const Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.info_outline_rounded,
-                                color: AppColors.textMuted, size: 48),
-                            SizedBox(height: 12),
-                            Text(
-                              'No hay rutas con datos GPS\ncerca de los puntos elegidos',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 14,
-                              ),
+                      return ListView(
+                        controller: scrollController,
+                        children: const [
+                          SizedBox(height: 48),
+                          Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.info_outline_rounded,
+                                    color: AppColors.textMuted, size: 48),
+                                SizedBox(height: 12),
+                                Text(
+                                  'No hay rutas con datos GPS\ncerca de los puntos elegidos',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: AppColors.textMuted,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       );
                     }
                     return ListView.builder(
@@ -168,13 +176,25 @@ class JourneyResultsSheet extends ConsumerWidget {
                       ),
                     );
                   },
-                  loading: () => const Center(
-                    child:
-                        CircularProgressIndicator(color: AppColors.primary),
+                  loading: () => ListView(
+                    controller: scrollController,
+                    children: const [
+                      SizedBox(height: 48),
+                      Center(
+                        child:
+                            CircularProgressIndicator(color: AppColors.primary),
+                      ),
+                    ],
                   ),
-                  error: (e, _) => Center(
-                    child: Text('Error: $e',
-                        style: const TextStyle(color: AppColors.accent)),
+                  error: (e, _) => ListView(
+                    controller: scrollController,
+                    children: [
+                      const SizedBox(height: 48),
+                      Center(
+                        child: Text('Error: $e',
+                            style: const TextStyle(color: AppColors.accent)),
+                      ),
+                    ],
                   ),
                 ),
               ),

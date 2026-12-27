@@ -7,12 +7,17 @@ class BusLine {
   final int cityId;
   final List<BusLineRoute> routes;
 
+  /// Owner of the line in the tracking system (`BUS_LINE.IDCLIENTE`).
+  /// `null` when the database has no value: the line cannot be tracked live.
+  final String? clientId;
+
   const BusLine({
     required this.id,
     required this.name,
     required this.type,
     required this.cityId,
     this.routes = const [],
+    this.clientId,
   });
 
   bool get hasDrawing => routes.any((r) => r.hasDrawing);

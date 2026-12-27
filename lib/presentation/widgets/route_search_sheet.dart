@@ -96,18 +96,20 @@ class _RouteSearchSheetState extends ConsumerState<RouteSearchSheet> {
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerRight,
-                        child: SizedBox(
-                          width: 32,
-                          height: 32,
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: const Icon(Icons.close_rounded,
-                                color: AppColors.textSecondary, size: 20),
-                            onPressed: () {
+                        child: Material(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(20),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () {
                               _collapse();
                               widget.onClose?.call();
                             },
-                            tooltip: 'Cerrar',
+                            child: const Padding(
+                              padding: EdgeInsets.all(6),
+                              child: Icon(Icons.close_rounded,
+                                  color: AppColors.textPrimary, size: 22),
+                            ),
                           ),
                         ),
                       ),

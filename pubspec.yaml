@@ -1,7 +1,7 @@
 name: guiabu
 description: "GuiaBu - Public Transport Routing for Cochabamba"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.9.2
@@ -36,6 +36,9 @@ dependencies:
 
   # Animations
   shimmer: ^3.0.0
+
+  # Network / WebSocket
+  web_socket_channel: ^3.0.3
 
 dev_dependencies:
   flutter_test:

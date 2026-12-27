@@ -3,6 +3,7 @@ import 'lat_lng_point.dart';
 enum JourneyType { direct, transfer }
 
 class JourneyLeg {
+  final int busLineId;
   final String busLineName;
   final String busLineType;
   final String routeType; // Ida / Vuelta
@@ -17,6 +18,7 @@ class JourneyLeg {
   final double walkFromAlightingM;
 
   const JourneyLeg({
+    required this.busLineId,
     required this.busLineName,
     required this.busLineType,
     required this.routeType,

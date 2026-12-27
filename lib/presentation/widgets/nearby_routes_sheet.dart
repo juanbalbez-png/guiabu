@@ -14,6 +14,38 @@ class NearbyRoutesSheet extends ConsumerWidget {
     required this.onClear,
   });
 
+  static const _radiusValues = [500.0, 1000.0, 2000.0, 5000.0];
+  static const _radiusLabels = ['500m', '1km', '2km', '5km'];
+
+  List<Widget> _buildRadiusChips(WidgetRef ref) {
+    final selected = ref.watch(nearbyRadiusProvider);
+    return [
+      for (int i = 0; i < _radiusValues.length; i++) ...[
+        if (i > 0) const SizedBox(width: 6),
+        ChoiceChip(
+          label: Text(_radiusLabels[i]),
+          selected: selected == _radiusValues[i],
+          onSelected: (_) =>
+              ref.read(nearbyRadiusProvider.notifier).state = _radiusValues[i],
+          selectedColor: Colors.purpleAccent,
+          backgroundColor: AppColors.surfaceLight,
+          labelStyle: TextStyle(
+            color: selected == _radiusValues[i]
+                ? Colors.white
+                : AppColors.textSecondary,
+            fontWeight: FontWeight.w500,
+            fontSize: 13,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          side: BorderSide.none,
+          visualDensity: VisualDensity.compact,
+        ),
+      ],
+    ];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final resultsAsync = ref.watch(nearbyResultsProvider);
@@ -57,15 +89,17 @@ class NearbyRoutesSheet extends ConsumerWidget {
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerRight,
-                        child: SizedBox(
-                          width: 32,
-                          height: 32,
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            icon: const Icon(Icons.close_rounded,
-                                color: AppColors.textSecondary, size: 20),
-                            onPressed: onClear,
-                            tooltip: 'Cerrar',
+                        child: Material(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(20),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: onClear,
+                            child: const Padding(
+                              padding: EdgeInsets.all(6),
+                              child: Icon(Icons.close_rounded,
+                                  color: AppColors.textPrimary, size: 22),
+                            ),
                           ),
                         ),
                       ),
@@ -124,29 +158,55 @@ class NearbyRoutesSheet extends ConsumerWidget {
                 ),
               ),
 
+              // Radius chips
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Row(
+                  children: [
+                    const Text(
+                      'Radio:',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ..._buildRadiusChips(ref),
+                  ],
+                ),
+              ),
+
               const Divider(color: AppColors.divider, height: 1),
 
               // Results list
               Expanded(
                 child: resultsAsync.when(
                   data: (results) => results.isEmpty
-                      ? const Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.info_outline_rounded,
-                                  color: AppColors.textMuted, size: 48),
-                              SizedBox(height: 12),
-                              Text(
-                                'No hay rutas con datos GPS\ncerca de este punto',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: AppColors.textMuted,
-                                  fontSize: 14,
-                                ),
+                      ? ListView(
+                          controller: scrollController,
+                          children: const [
+                            SizedBox(height: 48),
+                            Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.info_outline_rounded,
+                                      color: AppColors.textMuted, size: 48),
+                                  SizedBox(height: 12),
+                                  Text(
+                                    'No hay rutas con datos GPS\ncerca de este punto',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: AppColors.textMuted,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         )
                       : ListView.builder(
                           controller: scrollController,
@@ -163,13 +223,25 @@ class NearbyRoutesSheet extends ConsumerWidget {
                             },
                           ),
                         ),
-                  loading: () => const Center(
-                    child:
-                        CircularProgressIndicator(color: AppColors.primary),
+                  loading: () => ListView(
+                    controller: scrollController,
+                    children: const [
+                      SizedBox(height: 48),
+                      Center(
+                        child:
+                            CircularProgressIndicator(color: AppColors.primary),
+                      ),
+                    ],
                   ),
-                  error: (e, _) => Center(
-                    child: Text('Error: $e',
-                        style: const TextStyle(color: AppColors.accent)),
+                  error: (e, _) => ListView(
+                    controller: scrollController,
+                    children: [
+                      const SizedBox(height: 48),
+                      Center(
+                        child: Text('Error: $e',
+                            style: const TextStyle(color: AppColors.accent)),
+                      ),
+                    ],
                   ),
                 ),
               ),

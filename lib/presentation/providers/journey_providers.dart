@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/models.dart';
@@ -19,6 +20,8 @@ final journeyDestinationProvider = StateProvider<LatLngPoint?>((_) => null);
 final originLabelProvider = StateProvider<String?>((_) => null);
 
 final destinationLabelProvider = StateProvider<String?>((_) => null);
+
+final walkingRadiusProvider = StateProvider<double>((_) => 500.0);
 
 /// Background search service, held for the lifetime of the app.
 ///
@@ -63,8 +66,18 @@ Future<JourneySearchService> readySearchService(Ref ref, int cityId) {
   return _loadingCities.putIfAbsent(cityId, () async {
     final service = await ref.watch(journeySearchServiceProvider.future);
     if (!service.isWarm(cityId)) {
+      if (kDebugMode) {
+        debugPrint('[routes] readySearchService: city $cityId NOT warm, loading…');
+      }
       final ds = ref.read(sqliteDatasourceProvider);
       await service.ensureCity(await ds.getRouteDrawingPayload(cityId), cityId);
+      if (kDebugMode) {
+        debugPrint('[routes] readySearchService: city $cityId loaded OK');
+      }
+    } else {
+      if (kDebugMode) {
+        debugPrint('[routes] readySearchService: city $cityId already warm');
+      }
     }
     return service;
   }).whenComplete(() => _loadingCities.remove(cityId));
@@ -78,12 +91,35 @@ final journeyResultsProvider =
       final origin = ref.watch(journeyOriginProvider);
       final destination = ref.watch(journeyDestinationProvider);
       if (origin == null || destination == null) {
+        if (kDebugMode) {
+          debugPrint('[routes] journeyResultsProvider: origin=$origin, '
+              'destination=$destination — skipping (null)');
+        }
         return JourneySearchResult.empty;
       }
 
       final city = ref.watch(selectedCityProvider);
+      if (kDebugMode) {
+        debugPrint('[routes] journeyResultsProvider: searching '
+            'origin=(${origin.lat.toStringAsFixed(5)}, ${origin.lng.toStringAsFixed(5)}) '
+            'dest=(${destination.lat.toStringAsFixed(5)}, ${destination.lng.toStringAsFixed(5)}) '
+            'city=${city.name}(id=${city.id})');
+      }
+
+      final radius = ref.watch(walkingRadiusProvider);
+
       final service = await readySearchService(ref, city.id);
-      final result = await service.findJourneys(origin, destination);
+      final result = await service.findJourneys(
+        origin,
+        destination,
+        options: JourneySearchOptions(walkingThresholdM: radius),
+      );
+
+      if (kDebugMode) {
+        debugPrint('[routes] journeyResultsProvider: found '
+            '${result.totalFound} journeys (showing ${result.journeys.length}) '
+            'in ${result.elapsed.inMilliseconds} ms');
+      }
 
       // The index is built now, so it is worth warming it at next startup.
       unawaited(ref.read(appPreferencesProvider).markSearched());

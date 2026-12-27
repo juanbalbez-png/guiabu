@@ -276,9 +276,33 @@ class JourneySearch {
     final dxp = index.lngToX(destination.lng);
     final dyp = index.latToY(destination.lat);
 
+    print('[routes] findJourneys: index has ${index.routeCount} routes, '
+        '${index.totalPoints} total points');
+    print('[routes] findJourneys: origin planar=(${ox.toStringAsFixed(1)}, '
+        '${oy.toStringAsFixed(1)}), dest planar=(${dxp.toStringAsFixed(1)}, '
+        '${dyp.toStringAsFixed(1)})');
+    print('[routes] findJourneys: walkingThreshold=${opt.walkingThresholdM}m');
+
     final nearOrigin = _anchors(ox, oy, opt.walkingThresholdM);
     final nearDest = _anchors(dxp, dyp, opt.walkingThresholdM);
+
+    print('[routes] findJourneys: anchors near origin=${nearOrigin.length}, '
+        'near dest=${nearDest.length}');
+    if (nearOrigin.isNotEmpty) {
+      final closest = nearOrigin.reduce((a, b) => a.dist < b.dist ? a : b);
+      print('[routes]   closest origin anchor: route=${index.busLineNames[closest.route]} '
+          '(${index.routeTypes[closest.route]}) dist=${closest.dist.round()}m');
+    }
+    if (nearDest.isNotEmpty) {
+      final closest = nearDest.reduce((a, b) => a.dist < b.dist ? a : b);
+      print('[routes]   closest dest anchor: route=${index.busLineNames[closest.route]} '
+          '(${index.routeTypes[closest.route]}) dist=${closest.dist.round()}m');
+    }
+
     if (nearOrigin.isEmpty || nearDest.isEmpty) {
+      print('[routes] findJourneys: NO RESULTS — '
+          '${nearOrigin.isEmpty ? "no routes near origin" : "no routes near destination"} '
+          'within ${opt.walkingThresholdM}m');
       return JourneySearchResult(
         journeys: const [],
         totalFound: 0,
@@ -302,9 +326,18 @@ class JourneySearch {
     final candidates = <_Candidate>[];
 
     // ─── Direct routes ───────────────────────────────────────────────────
+    var directSkippedWrongDir = 0;
+    var directSkippedNotAtDest = 0;
     for (final oa in nearOrigin) {
       final endSeg = destSeg[oa.route];
-      if (endSeg < 0 || oa.seg >= endSeg) continue;
+      if (endSeg < 0) {
+        directSkippedNotAtDest++;
+        continue;
+      }
+      if (oa.seg >= endSeg) {
+        directSkippedWrongDir++;
+        continue;
+      }
 
       final busM = index.distanceBetween(oa.route, oa.seg, endSeg);
       final walkM = oa.dist + destDist[oa.route];
@@ -337,8 +370,15 @@ class JourneySearch {
       ));
     }
 
+    final directCount = candidates.length;
+    print('[routes] findJourneys: direct candidates=$directCount '
+        '(skipped: wrongDirection=$directSkippedWrongDir, '
+        'notAtDest=$directSkippedNotAtDest)');
+
     // ─── Transfers ───────────────────────────────────────────────────────
-    candidates.addAll(_findTransfers(nearOrigin, destSeg, destX, destY, destDist, opt));
+    final transfers = _findTransfers(nearOrigin, destSeg, destX, destY, destDist, opt);
+    candidates.addAll(transfers);
+    print('[routes] findJourneys: transfer candidates=${transfers.length}');
 
     // ─── Rank, then materialise only what will be shown ───────────────────
     // Ordered strictly by travel time, so the list never shows a slower
@@ -359,6 +399,15 @@ class JourneySearch {
       for (int i = 0; i < limit; i++)
         _materialise(candidates[i], origin, destination),
     ];
+
+    print('[routes] findJourneys: total=${candidates.length}, '
+        'showing=$limit, elapsed=${sw.elapsedMilliseconds}ms');
+    for (int i = 0; i < min(3, journeys.length); i++) {
+      final j = journeys[i];
+      final names = j.legs.map((l) => '${l.busLineName}(${l.routeType})').join(' → ');
+      print('[routes]   #${i + 1}: $names ~${j.estimatedTotalTimeMin}min '
+          'walk=${j.totalWalkingDistanceM.round()}m');
+    }
 
     return JourneySearchResult(
       journeys: journeys,
@@ -613,6 +662,7 @@ class JourneySearch {
     LatLngPoint destination,
   ) {
     final first = JourneyLeg(
+      busLineId: index.busLineIds[c.aRoute],
       busLineName: index.busLineNames[c.aRoute],
       busLineType: index.busLineTypes[c.aRoute],
       routeType: index.routeTypes[c.aRoute],
@@ -646,6 +696,7 @@ class JourneySearch {
     }
 
     final second = JourneyLeg(
+      busLineId: index.busLineIds[c.bRoute],
       busLineName: index.busLineNames[c.bRoute],
       busLineType: index.busLineTypes[c.bRoute],
       routeType: index.routeTypes[c.bRoute],
@@ -715,9 +766,15 @@ class JourneySearch {
     final x = index.lngToX(point.lng);
     final y = index.latToY(point.lat);
 
+    print('[routes] findNearbyRoutes: index has ${index.routeCount} routes, '
+        'point planar=(${x.toStringAsFixed(1)}, ${y.toStringAsFixed(1)}), '
+        'radius=${radiusM}m');
+
+    var bboxPassed = 0;
     final scored = <NearbyRoute>[];
     for (int r = 0; r < index.routeCount; r++) {
       if (!index.bboxContains(r, x, y, radiusM)) continue;
+      bboxPassed++;
       final p = index.projectPlanar(r, x, y);
       scored.add(NearbyRoute(
         routeId: index.routeIds[r],
@@ -730,6 +787,9 @@ class JourneySearch {
         polyline: _fullPolyline(r),
       ));
     }
+
+    print('[routes] findNearbyRoutes: bbox passed=$bboxPassed, '
+        'within radius=${scored.length}');
 
     if (scored.length > limit) {
       scored.sort((a, b) => a.distanceM.compareTo(b.distanceM));

@@ -15,12 +15,14 @@ class JourneyPlanningSheet extends ConsumerStatefulWidget {
   final VoidCallback onSearchJourneys;
   final void Function({required bool isOrigin}) onPickOnMap;
   final VoidCallback onClose;
+  final void Function(LatLngPoint point) onPlaceSelected;
 
   const JourneyPlanningSheet({
     super.key,
     required this.onSearchJourneys,
     required this.onPickOnMap,
     required this.onClose,
+    required this.onPlaceSelected,
   });
 
   @override
@@ -43,9 +45,13 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
   @override
   void initState() {
     super.initState();
-    _checkGps();
-    _tryAutoFillOrigin();
+    _initGpsAndOrigin();
     _searchController.addListener(_onSearchTextChanged);
+  }
+
+  Future<void> _initGpsAndOrigin() async {
+    await _checkGps();
+    _tryAutoFillOrigin();
   }
 
   void _onSearchTextChanged() {
@@ -93,6 +99,9 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
         ),
       );
       if (!mounted) return;
+
+      // Re-check: the user may have set an origin manually while GPS was loading
+      if (ref.read(journeyOriginProvider) != null) return;
 
       ref.read(journeyOriginProvider.notifier).state =
           LatLngPoint(position.latitude, position.longitude);
@@ -163,6 +172,7 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
       ref.read(destinationLabelProvider.notifier).state = place.shortName;
     }
 
+    widget.onPlaceSelected(point);
     _exitSearch();
   }
 
@@ -201,6 +211,7 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
         ref.read(destinationLabelProvider.notifier).state = 'Mi ubicacion';
       }
 
+      widget.onPlaceSelected(point);
       _exitSearch();
     } catch (_) {
       if (!mounted) return;
@@ -338,15 +349,17 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.close_rounded,
-                          color: AppColors.textSecondary, size: 20),
-                      onPressed: widget.onClose,
-                      tooltip: 'Cerrar',
+                  child: Material(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: widget.onClose,
+                      child: const Padding(
+                        padding: EdgeInsets.all(6),
+                        child: Icon(Icons.close_rounded,
+                            color: AppColors.textPrimary, size: 22),
+                      ),
                     ),
                   ),
                 ),
@@ -427,6 +440,36 @@ class _JourneyPlanningSheetState extends ConsumerState<JourneyPlanningSheet> {
                 onTap: () => _enterSearch(false),
                 onClear: destination != null ? () => _clearField(false) : null,
                 onMapPick: () => widget.onPickOnMap(isOrigin: false),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // Walking radius chips
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(left: 4, bottom: 6),
+                child: Text(
+                  'Radio de búsqueda',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              _RadiusChips(
+                values: const [500, 1000, 2000, 5000],
+                labels: const ['500m', '1km', '2km', '5km'],
+                selected: ref.watch(walkingRadiusProvider),
+                onSelected: (v) =>
+                    ref.read(walkingRadiusProvider.notifier).state = v,
               ),
             ],
           ),
@@ -754,6 +797,51 @@ class _PlaceTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ─── Radius chip selector ─────────────────────────────────
+
+class _RadiusChips extends StatelessWidget {
+  final List<double> values;
+  final List<String> labels;
+  final double selected;
+  final ValueChanged<double> onSelected;
+
+  const _RadiusChips({
+    required this.values,
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (int i = 0; i < values.length; i++)
+          ChoiceChip(
+            label: Text(labels[i]),
+            selected: selected == values[i],
+            onSelected: (_) => onSelected(values[i]),
+            selectedColor: AppColors.primary,
+            backgroundColor: AppColors.surfaceLight,
+            labelStyle: TextStyle(
+              color: selected == values[i]
+                  ? AppColors.background
+                  : AppColors.textSecondary,
+              fontWeight: FontWeight.w500,
+              fontSize: 13,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            side: BorderSide.none,
+            visualDensity: VisualDensity.compact,
+          ),
+      ],
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'dart:math' as math;
 import '../../core/app_colors.dart';
 import '../../domain/models/models.dart';
 import '../providers/providers.dart';
@@ -35,7 +36,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
   @override
   void initState() {
     super.initState();
-    unawaited(_restoreCityAndWarmIndex());
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   /// Reopens the app on the city used in the previous session and, for a
@@ -166,6 +171,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
     ref.read(selectedNearbyRouteProvider.notifier).state = null;
     ref.read(originLabelProvider.notifier).state = null;
     ref.read(destinationLabelProvider.notifier).state = null;
+    ref.read(walkingRadiusProvider.notifier).state = 500.0;
     setState(() {
       _showSearchSheet = false;
       _showJourneyResults = false;
@@ -181,6 +187,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
     ref.read(selectedJourneyProvider.notifier).state = null;
     ref.read(originLabelProvider.notifier).state = null;
     ref.read(destinationLabelProvider.notifier).state = null;
+    ref.read(walkingRadiusProvider.notifier).state = 500.0;
     setState(() {
       _showJourneyResults = false;
       _showPlanningSheet = false;
@@ -191,6 +198,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
     ref.read(mapModeProvider.notifier).state = MapMode.browse;
     ref.read(nearbyPointProvider.notifier).state = null;
     ref.read(selectedNearbyRouteProvider.notifier).state = null;
+    ref.read(nearbyRadiusProvider.notifier).state = 2000.0;
     setState(() => _showNearbyResults = false);
   }
 
@@ -202,6 +210,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
     ref.read(selectedJourneyProvider.notifier).state = null;
     ref.read(selectedNearbyRouteProvider.notifier).state = null;
     ref.read(nearbyPointProvider.notifier).state = null;
+    ref.read(nearbyRadiusProvider.notifier).state = 2000.0;
     setState(() {
       _showSearchSheet = false;
       _showJourneyResults = false;
@@ -282,17 +291,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
 
   static const double _minPlanningDistanceMeters = 30;
 
-  void _onMapLongPress(TapPosition tapPosition, LatLng point) {
-    final mode = ref.read(mapModeProvider);
-
-    if (mode == MapMode.settingNearby) {
-      final nearbyPoint = LatLngPoint(point.latitude, point.longitude);
-      ref.read(nearbyPointProvider.notifier).state = nearbyPoint;
-      ref.read(mapModeProvider.notifier).state = MapMode.browse;
-      setState(() => _showNearbyResults = true);
-    }
-  }
-
   void _confirmMapCenter() {
     final mode = ref.read(mapModeProvider);
     final center = _mapController.camera.center;
@@ -330,6 +328,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
       ref.read(destinationLabelProvider.notifier).state = 'Punto en mapa';
       ref.read(mapModeProvider.notifier).state = MapMode.browse;
       setState(() => _showPlanningSheet = true);
+    } else if (mode == MapMode.settingNearby) {
+      ref.read(nearbyPointProvider.notifier).state = picked;
+      ref.read(mapModeProvider.notifier).state = MapMode.browse;
+      setState(() => _showNearbyResults = true);
     }
   }
 
@@ -346,6 +348,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
     final selectedJourney = ref.watch(selectedJourneyProvider);
     final nearbyPoint = ref.watch(nearbyPointProvider);
     final selectedNearby = ref.watch(selectedNearbyRouteProvider);
+    final vehiclePositions = ref.watch(vehiclePositionsProvider);
 
     final isPlanning = mapMode != MapMode.browse;
 
@@ -375,6 +378,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
             selectedJourney,
             nearbyPoint,
             selectedNearby,
+            vehiclePositions,
           ),
 
           // ─── Route info bar (top, browse mode) ────────
@@ -400,19 +404,23 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
               ),
             ),
 
-          // ─── Crosshair + confirm for origin/destination ──
-          if (mapMode == MapMode.settingOrigin || mapMode == MapMode.settingDestination) ...[
+          // ─── Crosshair + confirm for origin/destination/nearby ──
+          if (mapMode == MapMode.settingOrigin || mapMode == MapMode.settingDestination || mapMode == MapMode.settingNearby) ...[
             // Center crosshair pin
             Center(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 36),
                 child: Icon(
-                  mapMode == MapMode.settingOrigin
-                      ? Icons.trip_origin_rounded
-                      : Icons.location_on_rounded,
-                  color: mapMode == MapMode.settingOrigin
-                      ? Colors.green
-                      : Colors.red,
+                  switch (mapMode) {
+                    MapMode.settingOrigin => Icons.trip_origin_rounded,
+                    MapMode.settingNearby => Icons.near_me_rounded,
+                    _ => Icons.location_on_rounded,
+                  },
+                  color: switch (mapMode) {
+                    MapMode.settingOrigin => Colors.green,
+                    MapMode.settingNearby => Colors.purpleAccent,
+                    _ => Colors.red,
+                  },
                   size: 40,
                 ),
               ),
@@ -426,13 +434,17 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
                 child: FloatingActionButton.extended(
                   heroTag: 'confirmMapCenter',
                   onPressed: _confirmMapCenter,
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.background,
+                  backgroundColor: mapMode == MapMode.settingNearby
+                      ? Colors.purpleAccent
+                      : AppColors.primary,
+                  foregroundColor: Colors.white,
                   icon: const Icon(Icons.check_rounded, size: 20),
                   label: Text(
-                    mapMode == MapMode.settingOrigin
-                        ? 'Confirmar origen'
-                        : 'Confirmar destino',
+                    switch (mapMode) {
+                      MapMode.settingOrigin => 'Confirmar origen',
+                      MapMode.settingNearby => 'Confirmar ubicación',
+                      _ => 'Confirmar destino',
+                    },
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -499,7 +511,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (!isPlanning) ...[
+                  if (!isPlanning && selectedLine == null && selectedNearby == null) ...[
                     FloatingActionButton.extended(
                       heroTag: 'search',
                       onPressed: () {
@@ -539,6 +551,42 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
                       ),
                     ),
                   ],
+                  if (!isPlanning && selectedLine != null)
+                    FloatingActionButton.extended(
+                      heroTag: 'backToSearch',
+                      onPressed: _backToSearch,
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.textPrimary,
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                      label: const Text(
+                        'Volver a la Búsqueda',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  if (mapMode == MapMode.viewingResults && selectedJourney != null)
+                    FloatingActionButton.extended(
+                      heroTag: 'backToPlan',
+                      onPressed: _backToPlanificar,
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.textPrimary,
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                      label: const Text(
+                        'Volver a Planificar',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  if (!isPlanning && selectedNearby != null && selectedLine == null)
+                    FloatingActionButton.extended(
+                      heroTag: 'backToNearby',
+                      onPressed: _backToNearby,
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.textPrimary,
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                      label: const Text(
+                        'Volver a Cerca',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -569,6 +617,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
                 onSearchJourneys: _onPlanningSearch,
                 onPickOnMap: _onPickOnMap,
                 onClose: _clearPlanning,
+                onPlaceSelected: (point) {
+                  _animatedMove(LatLng(point.lat, point.lng), 16);
+                },
               ),
             ),
 
@@ -646,6 +697,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
     JourneyResult? selectedJourney,
     LatLngPoint? nearbyPoint,
     NearbyRoute? selectedNearby,
+    Map<String, VehiclePosition> vehiclePositions,
   ) {
     final polylines = <Polyline>[];
     final markers = <Marker>[];
@@ -782,6 +834,24 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
       }
     });
 
+    // Vehicle position markers (real-time tracking)
+    for (final pos in vehiclePositions.values) {
+      final color = pos.connected ? Colors.green : Colors.grey;
+      markers.add(Marker(
+        point: LatLng(pos.latitude, pos.longitude),
+        width: 32,
+        height: 32,
+        child: Transform.rotate(
+          angle: pos.heading * math.pi / 180,
+          child: Icon(
+            Icons.navigation_rounded,
+            color: color,
+            size: 28,
+          ),
+        ),
+      ));
+    }
+
     // Nearby search point marker (purple)
     if (nearbyPoint != null) {
       markers.add(Marker(
@@ -826,7 +896,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
       options: MapOptions(
         initialCenter: LatLng(city.centerLat, city.centerLng),
         initialZoom: city.defaultZoom,
-        onLongPress: mapMode == MapMode.settingNearby ? _onMapLongPress : null,
+        onLongPress: null,
       ),
       children: [
         TileLayer(
@@ -857,6 +927,20 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen>
         ),
       );
     }
+  }
+
+  void _backToSearch() {
+    ref.read(selectedBusLineProvider.notifier).state = null;
+    ref.read(searchQueryProvider.notifier).state = '';
+    setState(() => _showSearchSheet = true);
+  }
+
+  void _backToPlanificar() {
+    setState(() => _showJourneyResults = true);
+  }
+
+  void _backToNearby() {
+    setState(() => _showNearbyResults = true);
   }
 
   void _onJourneySelected() {
@@ -1172,7 +1256,7 @@ class _PlanningBanner extends StatelessWidget {
       MapMode.settingDestination =>
         'Mueve el mapa para elegir destino',
       MapMode.settingNearby =>
-        'Manten presionado el mapa para elegir ubicacion',
+        'Mueve el mapa para elegir ubicacion',
       _ => '',
     };
 

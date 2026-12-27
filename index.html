@@ -1,90 +1,224 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy - GuiaBu</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            line-height: 1.6;
-            color: #333;
-            background-color: #fafafa;
-        }
-        h1 { color: #0a0a0a; border-bottom: 2px solid #00E5A0; padding-bottom: 10px; }
-        h2 { color: #1a1a1a; margin-top: 30px; }
-        a { color: #00B37D; }
-        .last-updated { color: #666; font-style: italic; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wally - Política de Privacidad</title>
+<style>
+  :root { --texto: #26323f; --suave: #5a6877; --azul: #2f3e50; --naranja: #c2410c; --linea: #dde3e9; --fondo: #f5f7f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { background: var(--azul); color: #fff; padding: 40px 20px; }
+  header > div, main, footer { max-width: 800px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 1.9rem; line-height: 1.2; }
+  header p { margin: 4px 0; color: #dbe2ea; }
+  main { background: #fff; padding: 28px 32px 40px; }
+  h2 { margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--linea); color: var(--azul); font-size: 1.35rem; line-height: 1.3; }
+  h3 { margin: 26px 0 8px; font-size: 1.08rem; color: var(--azul); }
+  ul, ol { padding-left: 24px; }
+  li { margin: 6px 0; }
+  a { color: var(--naranja); }
+  .nota { background: #fff5ee; border: 1px solid #f6d3bd; border-radius: 6px; padding: 12px 16px; }
+  .tabla { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border: 1px solid var(--linea); }
+  th { background: var(--fondo); }
+  code { font-size: .88em; overflow-wrap: anywhere; }
+  footer { padding: 24px 20px 40px; text-align: center; color: var(--suave); font-size: .9rem; }
+  @media (max-width: 600px) { main { padding: 16px 18px 32px; } h1 { font-size: 1.55rem; } }
+</style>
 </head>
 <body>
+<header>
+  <div>
+    <h1>Política de Privacidad</h1>
+    <p>Wally — Rastreo Satelital en Tiempo Real</p>
+    <p>Última actualización: 25 de diciembre de 2026</p>
+  </div>
+</header>
+<main>
+  <p>Tecnosim (“nosotros”, “la empresa”) opera la aplicación móvil <strong>Wally</strong> (en adelante “la Aplicación”). La presente Política de Privacidad describe cómo recopilamos, utilizamos, almacenamos, protegemos y, en su caso, compartimos la información personal de los usuarios (“usted”, “el Usuario”) que utilizan la Aplicación.</p>
+  <p>Al descargar, instalar o utilizar Wally, usted acepta las prácticas descritas en esta Política de Privacidad. Si no está de acuerdo con alguna de estas prácticas, le recomendamos no utilizar la Aplicación.</p>
 
-<h1>Privacy Policy</h1>
-<p class="last-updated">Last updated: October 9, 2026</p>
+  <h2>1. Información que Recopilamos</h2>
 
-<p>Juan Balbez ("we", "our", or "us") built the <strong>GuiaBu</strong> app as a free application. This page informs users regarding our policies with the collection, use, and disclosure of personal information.</p>
+  <h3>1.1 Datos de cuenta y autenticación</h3>
+  <ul>
+    <li>Nombre de usuario proporcionado al iniciar sesión.</li>
+    <li>Token de sesión generado por el servidor para autenticar sus solicitudes.</li>
+    <li>Nombre completo y datos de cuenta asociados a su perfil.</li>
+    <li>Permisos y roles asignados a su cuenta (propietario, técnico, etc.).</li>
+  </ul>
+  <p>Las cuentas son creadas y asignadas por Tecnosim. La Aplicación no permite crear cuentas.</p>
 
-<p>GuiaBu is a public transport routing application for the city of Cochabamba, Bolivia. The app is designed to work with minimal data collection. We do not require user registration or accounts.</p>
+  <h3>1.2 Datos biométricos</h3>
+  <p>Si usted habilita el inicio de sesión biométrico (huella dactilar o reconocimiento facial), la Aplicación almacena sus credenciales de acceso de forma cifrada en el almacenamiento seguro del sistema operativo (Keychain en iOS / EncryptedSharedPreferences con Keystore en Android). Los datos biométricos nunca abandonan su dispositivo ni se transmiten a nuestros servidores.</p>
 
-<h2>Information Collection and Use</h2>
-<p>GuiaBu does <strong>not</strong> collect, store, or transmit personal information to external servers. All data used by the app is processed and stored locally on your device. We do not use analytics, advertising SDKs, or tracking technologies.</p>
+  <h3>1.3 Datos de ubicación y rastreo vehicular</h3>
+  <p>Esta es la función principal de la Aplicación. Recopilamos:</p>
+  <ul>
+    <li>Coordenadas GPS (latitud, longitud, altitud) de los dispositivos de rastreo instalados en los vehículos.</li>
+    <li>Velocidad del vehículo en tiempo real (km/h).</li>
+    <li>Dirección / rumbo del vehículo (0–360 grados).</li>
+    <li>Marcas de tiempo (fecha y hora de cada posición registrada).</li>
+    <li>Historial de recorridos: trazas GPS completas en rangos de fecha seleccionados por el Usuario.</li>
+  </ul>
+  <p class="nota"><strong>Nota importante:</strong> Los datos de ubicación provienen de los dispositivos GPS instalados en los vehículos, no del teléfono móvil del usuario. La Aplicación no solicita ni utiliza el GPS del teléfono del Usuario.</p>
 
-<h2>Location Data</h2>
-<p>The app requests access to your device's location (fine and coarse) to:</p>
-<ul>
-    <li>Show your current position on the map.</li>
-    <li>Calculate routes from your location to your desired destination.</li>
-    <li>Provide nearby bus stop suggestions.</li>
-</ul>
-<p>Your location data is processed <strong>locally on your device</strong> and is <strong>not transmitted to our servers or shared with third parties</strong>. Location access is only used while you are actively using the app.</p>
+  <h3>1.4 Datos de telemetría vehicular</h3>
+  <ul>
+    <li>Nivel de batería del dispositivo GPS del vehículo (voltaje).</li>
+    <li>Señal GSM del dispositivo GPS (intensidad de señal celular).</li>
+    <li>Entradas/salidas digitales: estado de contacto, bloqueo de motor, sensores de puerta.</li>
+    <li>Número de satélites GPS en vista.</li>
+  </ul>
 
-<h2>Locally Stored Data</h2>
-<p>The app stores the following data locally on your device:</p>
-<ul>
-    <li><strong>User preferences:</strong> Settings such as theme selection and preferred configurations.</li>
-    <li><strong>Cached map tiles:</strong> Map images cached for offline use and faster loading.</li>
-    <li><strong>Route data:</strong> Public transport route information stored in a local database for offline access.</li>
-</ul>
-<p>This data remains on your device and is not sent to any external server.</p>
+  <h3>1.5 Datos de vehículos</h3>
+  <ul>
+    <li>IMEI del dispositivo GPS instalado.</li>
+    <li>Placa del vehículo.</li>
+    <li>Alias o nombre asignado por el Usuario al vehículo.</li>
+    <li>Código interno de la flota.</li>
+    <li>Preferencias visuales: ícono y color personalizados.</li>
+  </ul>
 
-<h2>Internet Access</h2>
-<p>The app requires internet access to:</p>
-<ul>
-    <li>Load map tiles from OpenStreetMap tile servers.</li>
-    <li>Perform geocoding (converting addresses to coordinates and vice versa).</li>
-</ul>
+  <h3>1.6 Geocercas y lugares favoritos</h3>
+  <ul>
+    <li>Geocercas: coordenadas de los límites (polígono o círculo), nombre, descripción, radio, color y vehículos asignados.</li>
+    <li>Lugares favoritos: nombre, dirección, coordenadas e ícono seleccionado.</li>
+  </ul>
 
-<h2>Third-Party Services</h2>
-<p>The app uses the following third-party services, each with their own privacy policies:</p>
-<ul>
-    <li><strong>OpenStreetMap:</strong> <a href="https://wiki.osmfoundation.org/wiki/Privacy_Policy" target="_blank">Privacy Policy</a></li>
-    <li><strong>Google Firebase:</strong> <a href="https://firebase.google.com/support/privacy" target="_blank">Privacy Policy</a></li>
-</ul>
+  <h3>1.7 Notificaciones y eventos</h3>
+  <ul>
+    <li>Tipo de evento (exceso de velocidad, entrada/salida de geocerca, botón de pánico, desconexión de batería, remolque, entre otros).</li>
+    <li>Vehículo asociado al evento, ubicación y momento en que ocurrió.</li>
+    <li>Estado de lectura de la notificación.</li>
+    <li>Identificador de notificaciones (token) de su teléfono, generado por Firebase Cloud Messaging, un servicio de Google. Se utiliza únicamente para entregarle notificaciones push.</li>
+  </ul>
 
-<h2>Data Sharing</h2>
-<p>We do <strong>not</strong> sell, trade, or transfer your personal information to outside parties.</p>
+  <h3>1.8 Preferencias de la Aplicación</h3>
+  <ul>
+    <li>Modo de visualización de vehículos (alias, placa o código interno).</li>
+    <li>Preferencia de tema (claro u oscuro).</li>
+    <li>Opciones de visualización de velocidad, señal y estado.</li>
+  </ul>
 
-<h2>Data Retention</h2>
-<p>All data is stored locally on your device. Uninstalling the app removes all stored data including cached map tiles, preferences, and route data.</p>
+  <h2>2. Cómo Utilizamos su Información</h2>
+  <p>Utilizamos la información recopilada para los siguientes fines:</p>
+  <div class="tabla">
+  <table>
+    <thead><tr><th>Finalidad</th><th>Datos utilizados</th></tr></thead>
+    <tbody>
+      <tr><td>Autenticar y mantener su sesión</td><td>Credenciales, token, datos biométricos (local)</td></tr>
+      <tr><td>Mostrar la ubicación en tiempo real de sus vehículos</td><td>Coordenadas GPS, velocidad, rumbo</td></tr>
+      <tr><td>Generar historial de recorridos</td><td>Historial GPS, telemetría, datos de vehículos</td></tr>
+      <tr><td>Enviar alertas y notificaciones de eventos</td><td>Eventos, geocercas, umbrales configurados, identificador de notificaciones del teléfono</td></tr>
+      <tr><td>Permitir el bloqueo y desbloqueo remoto de vehículos</td><td>Solicitud del Usuario, IMEI del dispositivo GPS del vehículo, permisos del Usuario</td></tr>
+      <tr><td>Personalizar la experiencia del Usuario</td><td>Preferencias de visualización y tema</td></tr>
+      <tr><td>Mostrar el resumen de operación de la flota</td><td>Estadísticas diarias, velocidades, recorridos</td></tr>
+    </tbody>
+  </table>
+  </div>
 
-<h2>Children's Privacy</h2>
-<p>Our app does not address anyone under the age of 13. We do not knowingly collect personally identifiable information from children under 13. The app does not collect personal data or require registration.</p>
+  <h2>3. Base Legal para el Tratamiento</h2>
+  <p>El tratamiento de sus datos personales se basa en:</p>
+  <ul>
+    <li><strong>Ejecución del contrato:</strong> el servicio de rastreo satelital contratado con Tecnosim requiere el procesamiento de los datos descritos.</li>
+    <li><strong>Consentimiento:</strong> al instalar y usar la Aplicación, usted otorga su consentimiento informado para el tratamiento de sus datos conforme a esta política.</li>
+    <li><strong>Interés legítimo:</strong> la seguridad de la flota y la prevención de robos o uso indebido de los vehículos.</li>
+  </ul>
 
-<h2>Security</h2>
-<p>We value your trust and strive to use commercially acceptable means of protecting any information. However, no method of electronic storage is 100% secure, and we cannot guarantee absolute security.</p>
+  <h2>4. Almacenamiento y Seguridad de los Datos</h2>
 
-<h2>Changes to This Privacy Policy</h2>
-<p>We may update this Privacy Policy from time to time. Changes will be posted on this page with an updated date. You are advised to review this page periodically.</p>
+  <h3>4.1 Almacenamiento local en el dispositivo</h3>
+  <p>Las credenciales, token de sesión y preferencias se almacenan en el almacenamiento seguro del sistema operativo (flutter_secure_storage), que utiliza cifrado a nivel de hardware:</p>
+  <ul>
+    <li><strong>iOS:</strong> Keychain Services.</li>
+    <li><strong>Android:</strong> EncryptedSharedPreferences respaldado por Android Keystore.</li>
+  </ul>
+  <p>Los datos biométricos nunca se extraen del dispositivo.</p>
 
-<h2>Contact Us</h2>
-<p>If you have any questions about this Privacy Policy, contact us:</p>
-<ul>
-    <li><strong>Developer:</strong> Juan Balbez</li>
-    <li><strong>Email:</strong> <a href="mailto:juanbalbez@gmail.com">juanbalbez@gmail.com</a></li>
-</ul>
+  <h3>4.2 Transmisión de datos</h3>
+  <p>Toda la comunicación con nuestros servidores se realiza mediante protocolos cifrados:</p>
+  <ul>
+    <li><strong>HTTPS (TLS)</strong> para las solicitudes REST.</li>
+    <li><strong>WSS (WebSocket Secure)</strong> para el flujo de datos en tiempo real.</li>
+  </ul>
+  <p>Cada solicitud se autentica con un token de sesión y permisos específicos del Usuario.</p>
 
+  <h3>4.3 Almacenamiento en servidores</h3>
+  <ul>
+    <li>Los datos de rastreo y cuenta se almacenan en servidores administrados por Tecnosim.</li>
+    <li>Se aplican controles de acceso basados en roles para limitar el acceso a los datos.</li>
+    <li>Los datos se conservan durante la vigencia del contrato de servicio y por el período adicional requerido por la legislación aplicable.</li>
+  </ul>
+
+  <h2>5. Compartición de Datos con Terceros</h2>
+  <p>No vendemos, alquilamos ni comercializamos sus datos personales.</p>
+  <p>Terceros pueden recibir o tratar información únicamente en los siguientes casos:</p>
+  <ul>
+    <li><strong>Firebase Cloud Messaging (Google):</strong> La Aplicación utiliza este servicio para entregar notificaciones push. Google trata el identificador de notificaciones de su teléfono y el contenido de la alerta con el fin de entregarla. El tratamiento está sujeto a la <a href="https://policies.google.com/privacy">Política de Privacidad de Google</a>.</li>
+    <li><strong>Google Maps:</strong> La Aplicación utiliza el SDK de Google Maps para mostrar mapas y posiciones de vehículos. Las coordenadas de los vehículos se envían a los servidores de Google para renderizar el mapa. El uso de Google Maps está sujeto a la <a href="https://policies.google.com/privacy">Política de Privacidad de Google</a>.</li>
+    <li><strong>Requerimiento legal:</strong> Podremos divulgar información si así lo exige la ley, una orden judicial o una autoridad competente.</li>
+    <li><strong>Proveedores de infraestructura:</strong> Nuestros servidores pueden estar alojados en proveedores de servicios en la nube que actúan como encargados del tratamiento bajo nuestras instrucciones y obligaciones contractuales de confidencialidad.</li>
+  </ul>
+  <p><strong>Sin analítica de terceros:</strong> La Aplicación no integra servicios de análisis de terceros (Firebase Analytics, Google Analytics, Crashlytics, Sentry, Amplitude, ni similares). Los datos se almacenan en servidores administrados por Tecnosim, salvo los tratados por los proveedores indicados en esta sección.</p>
+
+  <h2>6. Permisos de la Aplicación</h2>
+  <p>La Aplicación solicita los siguientes permisos del sistema operativo:</p>
+  <div class="tabla">
+  <table>
+    <thead><tr><th>Permiso</th><th>Propósito</th></tr></thead>
+    <tbody>
+      <tr><td><code>INTERNET</code></td><td>Comunicación con los servidores de Tecnosim (REST y WebSocket).</td></tr>
+      <tr><td><code>ACCESS_NETWORK_STATE</code></td><td>Verificar la disponibilidad de conexión a internet.</td></tr>
+      <tr><td><code>USE_BIOMETRIC</code></td><td>Permitir el inicio de sesión mediante huella dactilar o reconocimiento facial (opcional).</td></tr>
+      <tr><td><code>POST_NOTIFICATIONS</code></td><td>Mostrar alertas y notificaciones de eventos de sus vehículos.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>La Aplicación no solicita acceso al GPS, cámara, micrófono, contactos, almacenamiento externo ni calendario del dispositivo móvil del Usuario.</p>
+
+  <h2>7. Derechos del Usuario</h2>
+  <p>Usted tiene los siguientes derechos respecto a sus datos personales:</p>
+  <ul>
+    <li><strong>Acceso:</strong> Solicitar información sobre los datos personales que almacenamos sobre usted.</li>
+    <li><strong>Rectificación:</strong> Solicitar la corrección de datos inexactos o incompletos.</li>
+    <li><strong>Eliminación:</strong> Solicitar la eliminación de sus datos personales, sujeto a obligaciones legales de retención.</li>
+    <li><strong>Portabilidad:</strong> Solicitar una copia de sus datos en un formato estructurado y de uso común.</li>
+    <li><strong>Oposición:</strong> Oponerse al tratamiento de sus datos en determinadas circunstancias.</li>
+    <li><strong>Revocación del consentimiento:</strong> Retirar su consentimiento en cualquier momento, sin que ello afecte la licitud del tratamiento previo.</li>
+  </ul>
+  <p>Para ejercer cualquiera de estos derechos, contáctenos a través de los medios indicados en la sección 11.</p>
+
+  <h3 id="eliminar-cuenta">7.1 Cómo solicitar la eliminación de su cuenta de Wally</h3>
+  <ol>
+    <li>Comuníquese con Tecnosim por teléfono, acuda a nuestras oficinas o escriba a <a href="mailto:soporte@tecnosim.com">soporte@tecnosim.com</a>.</li>
+    <li>Indique su nombre de usuario y que desea eliminar su cuenta y sus datos.</li>
+  </ol>
+  <p>Los plazos y los datos que deban conservarse se rigen por lo indicado en la sección 8.</p>
+
+  <h2>8. Retención de Datos</h2>
+  <ul>
+    <li><strong>Datos de sesión local:</strong> Se eliminan al cerrar sesión o desinstalar la Aplicación.</li>
+    <li><strong>Datos en servidores:</strong> Se conservan durante la vigencia del contrato de servicio de rastreo. Al finalizar el contrato, los datos se eliminan en un plazo razonable conforme a la legislación aplicable.</li>
+    <li><strong>Historial de rastreo:</strong> Los datos históricos de posiciones se conservan según el plan contratado y los requisitos legales vigentes.</li>
+  </ul>
+
+  <h2>9. Privacidad de Menores</h2>
+  <p>La Aplicación está dirigida a usuarios mayores de 18 años que gestionan flotas vehiculares en un contexto empresarial o personal. No recopilamos intencionalmente información de menores de edad. Si descubrimos que hemos recopilado datos de un menor sin el consentimiento de sus padres o tutores, procederemos a eliminarlos de inmediato.</p>
+
+  <h2>10. Cambios a esta Política</h2>
+  <p>Nos reservamos el derecho de actualizar esta Política de Privacidad en cualquier momento. Las modificaciones se publicarán en esta misma página con la fecha de “Última actualización” revisada. Le notificaremos sobre cambios significativos a través de la Aplicación o por otros medios apropiados. El uso continuado de la Aplicación después de la publicación de cambios constituye su aceptación de los mismos.</p>
+
+  <h2>11. Contacto</h2>
+  <p>Si tiene preguntas, comentarios o solicitudes relacionadas con esta Política de Privacidad o el tratamiento de sus datos personales, puede contactarnos a través de:</p>
+  <ul>
+    <li><strong>Empresa:</strong> Tecnosim</li>
+    <li><strong>Correo electrónico:</strong> <a href="mailto:soporte@tecnosim.com">soporte@tecnosim.com</a></li>
+    <li><strong>Sitio web:</strong> <a href="https://www.tecnosimapp.com">www.tecnosimapp.com</a></li>
+  </ul>
+</main>
+<footer>© 2026 Tecnosim. Todos los derechos reservados.</footer>
 </body>
 </html>

@@ -107,9 +107,14 @@ class SqliteDatasource {
 
     final db = await database;
 
+    // IDCLIENTE (tracking owner of the line) may be missing in older databases.
+    final clientColumn =
+        await _hasColumn(db, 'BUS_LINE', 'IDCLIENTE') ? 'bl.IDCLIENTE' : 'NULL';
+
     // Single query with JOIN + subquery instead of N+1 individual queries
     final rows = await db.rawQuery('''
       SELECT bl.ID AS BL_ID, bl.NAME AS BL_NAME, bl.TYPE AS BL_TYPE,
+             $clientColumn AS BL_CLIENT,
              r.ID AS R_ID, r.NAME AS R_NAME, r.typeroute AS R_TYPE,
              (SELECT COUNT(*) FROM ROUTE_DRAWING WHERE ROUTEID = r.ID) AS POINT_COUNT
       FROM BUS_LINE bl
@@ -148,17 +153,30 @@ class SqliteDatasource {
 
     final lines = lineOrder.map((lineId) {
       final meta = lineMeta[lineId]!;
+      final client = meta['BL_CLIENT']?.toString().trim();
       return BusLine(
         id: lineId,
         name: (meta['BL_NAME'] as String?) ?? '',
         type: (meta['BL_TYPE'] as String?) ?? '',
         cityId: cityId,
         routes: routesByLine[lineId]!,
+        clientId: (client == null || client.isEmpty) ? null : client,
       );
     }).toList();
 
     _busLinesCache[cityId] = lines;
     return lines;
+  }
+
+  /// Column names per table, read once.
+  final Map<String, Set<String>> _columns = {};
+
+  Future<bool> _hasColumn(Database db, String table, String column) async {
+    final columns = _columns[table] ??= {
+      for (final row in await db.rawQuery('PRAGMA table_info($table)'))
+        (row['name'] as String).toUpperCase(),
+    };
+    return columns.contains(column.toUpperCase());
   }
 
   Future<List<RoutePoint>> getRouteDrawing(int routeId) async {

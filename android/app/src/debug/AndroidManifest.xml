@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug only: allows ws:// to the local route-ws-gateway (10.0.2.2:9018).
+         Release builds must use wss://. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

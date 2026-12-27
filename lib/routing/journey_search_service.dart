@@ -24,19 +24,22 @@ class _Request {
   final LatLngPoint? a;
   final LatLngPoint? b;
   final JourneySearchOptions? options;
+  final double? radiusM;
 
   const _Request.load(this.id, this.cityId, this.payload)
       : kind = _RequestKind.load,
         a = null,
         b = null,
-        options = null;
+        options = null,
+        radiusM = null;
 
   const _Request.journeys(
       this.id, this.a, this.b, this.options, this.cityId)
       : kind = _RequestKind.journeys,
-        payload = null;
+        payload = null,
+        radiusM = null;
 
-  const _Request.nearby(this.id, this.a, this.cityId)
+  const _Request.nearby(this.id, this.a, this.cityId, {this.radiusM})
       : kind = _RequestKind.nearby,
         payload = null,
         b = null,
@@ -152,11 +155,16 @@ class JourneySearchService {
     return value! as JourneySearchResult;
   }
 
-  Future<List<NearbyRoute>> findNearbyRoutes(LatLngPoint point) async {
+  Future<List<NearbyRoute>> findNearbyRoutes(
+    LatLngPoint point, {
+    double radiusM = 2000,
+  }) async {
     if (!isReady) {
       throw StateError('JourneySearchService is not ready');
     }
-    final value = await _send(_Request.nearby(_nextId++, point, _cityId)).future;
+    final value = await _send(
+      _Request.nearby(_nextId++, point, _cityId, radiusM: radiusM),
+    ).future;
     return (value! as List).cast<NearbyRoute>();
   }
 
@@ -263,35 +271,47 @@ void _searchIsolateEntry(({SendPort reply, SendPort ready}) ports) {
         case _RequestKind.load:
           final cityId = message.cityId!;
           if (indexes.containsKey(cityId)) {
-            // Already warm. The route database ships with the app and cannot
-            // change at runtime, so there is nothing to rebuild.
+            print('[routes] isolate: city $cityId already warm '
+                '(${indexes[cityId]!.routeCount} routes)');
             _evict(indexes, cityId);
             replyTo.send(_Reply(message.id, (false, 0), null));
             break;
           }
+          print('[routes] isolate: building index for city $cityId '
+              '(payload: ${message.payload!.routeCount} routes, '
+              '${message.payload!.lats.length} points)');
           final sw = Stopwatch()..start();
           indexes[cityId] = RouteIndex(message.payload!);
           sw.stop();
+          print('[routes] isolate: index built in ${sw.elapsedMilliseconds}ms '
+              '(${indexes[cityId]!.routeCount} routes, '
+              '${indexes[cityId]!.totalPoints} densified points)');
           _evict(indexes, cityId);
           replyTo.send(_Reply(message.id, (true, sw.elapsedMilliseconds), null));
         case _RequestKind.journeys:
         case _RequestKind.nearby:
           final index = indexes[message.cityId!];
           if (index == null) {
+            print('[routes] isolate: ERROR — city ${message.cityId} not indexed! '
+                'Available: ${indexes.keys.toList()}');
             throw StateError('City ${message.cityId} is not indexed');
           }
+          print('[routes] isolate: ${message.kind == _RequestKind.journeys ? "journey" : "nearby"} '
+              'search on city ${message.cityId} '
+              '(${index.routeCount} routes)');
           final search = JourneySearch(
             index,
             message.options ?? const JourneySearchOptions(),
           );
           final value = message.kind == _RequestKind.journeys
               ? search.findJourneys(message.a!, message.b!) as Object
-              : search.findNearbyRoutes(message.a!) as Object;
+              : search.findNearbyRoutes(message.a!, radiusM: message.radiusM ?? 2000) as Object;
           replyTo.send(_Reply(message.id, value, null));
         default:
           throw StateError('Unknown request kind ${message.kind}');
       }
     } catch (error) {
+      print('[routes] isolate: ERROR — $error');
       replyTo.send(_Reply(message.id, null, error.toString()));
     }
   });
